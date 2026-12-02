@@ -4,11 +4,13 @@ A desktop e-commerce application built with Python and Tkinter as part of an Obj
 
 ---
 
+![Product catalogue](docs/screenshot.jpg)
+
 ## Features
 
 - **Customer flow** — browse products by category, add to cart, checkout
 - **Admin flow** — add, update, and remove products; view timestamped activity logs
-- **Authentication** — SHA-256 hashed passwords, role-based routing (Customer / Admin)
+- **Authentication** — salted bcrypt password hashes, role-based routing (Customer / Admin)
 - **Persistence** — catalog and user data stored as JSON; survives application restarts
 - **Responsive product grid** — reflows columns on window resize
 - **Real product images** — full-bleed homepage banner, cover-cropped product cards and cart thumbnails
@@ -25,7 +27,7 @@ archive-store/
 │
 ├── models/
 │   ├── product.py              # Product (ABC), Apparel, Pants, Footwear, Accessory
-│   ├── user.py                 # User (ABC), Customer, Admin; hash_password()
+│   ├── user.py                 # User (ABC), Customer, Admin; hash_password(), verify_password()
 │   ├── basket.py               # Basket — add, remove, checkout()
 │   ├── order.py                # Order — UUID, datetime, status, payment ref
 │   ├── payment.py              # Payment — UUID, amount, process_payment()
@@ -45,8 +47,8 @@ archive-store/
 │
 ├── data/
 │   ├── products.json           # Product catalog (auto-generated on launch)
-│   ├── users.json              # User accounts (auto-generated on launch)
-│   └── logs.txt                # Activity log
+│   ├── users.json              # User accounts (generated on launch, not versioned)
+│   └── logs.txt                # Activity log (generated, not versioned)
 │
 └── images/
     ├── menu.jpeg               # Homepage banner
@@ -62,11 +64,12 @@ archive-store/
 
 - Python 3.10+
 - Pillow
+- bcrypt
 
-Install the dependency:
+Install the dependencies:
 
 ```bash
-pip install Pillow
+pip install -r requirements.txt
 ```
 
 ---

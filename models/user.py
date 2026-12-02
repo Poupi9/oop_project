@@ -1,10 +1,26 @@
-import hashlib
 from abc import ABC, abstractmethod
+
+import bcrypt
+
 from models.product import Product
 
 
 def hash_password(plain: str) -> str:
-    return hashlib.sha256(plain.encode()).hexdigest()
+    """Return a salted bcrypt hash. Raises ValueError above 72 bytes."""
+    data = plain.encode()
+    if len(data) > 72:
+        raise ValueError("password is limited to 72 bytes")
+    return bcrypt.hashpw(data, bcrypt.gensalt()).decode("ascii")
+
+
+def verify_password(plain: str, password_hash: str) -> bool:
+    data = plain.encode()
+    if len(data) > 72:
+        return False
+    try:
+        return bcrypt.checkpw(data, password_hash.encode("ascii"))
+    except ValueError:  # not a bcrypt hash
+        return False
 
 
 class User(ABC):
@@ -13,7 +29,7 @@ class User(ABC):
         self.__password_hash = password_hash
 
     def login(self, password: str) -> bool:
-        return self.__password_hash == hash_password(password)
+        return verify_password(password, self.__password_hash)
 
     def logout(self) -> None:
         pass
